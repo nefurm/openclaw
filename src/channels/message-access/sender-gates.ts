@@ -11,6 +11,28 @@ import type {
   ResolvedIngressAllowlist,
 } from "./types.js";
 
+export function dmDenyGate(params: {
+  state: ChannelIngressState;
+  policy: ChannelIngressPolicyInput;
+}): AccessGraphGate | null {
+  const deny = applyMutableIdentifierPolicy(params.state.allowlists.dmDeny, params.policy);
+  if (!deny.match.matched) {
+    return null;
+  }
+  const reasonCode = "dm_policy_denied";
+  return {
+    id: "sender:dm-deny",
+    phase: "sender",
+    kind: "dmDeny",
+    effect: "block-dispatch",
+    allowed: false,
+    reasonCode,
+    match: deny.match,
+    sender: { policy: params.policy.dmPolicy },
+    allowlist: redactedAllowlistDiagnostics(deny, reasonCode),
+  };
+}
+
 function senderGate(params: {
   id: "sender:dm" | "sender:group";
   kind: "dmSender" | "groupSender";

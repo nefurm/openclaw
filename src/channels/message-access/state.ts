@@ -350,28 +350,37 @@ async function resolveRouteFacts(
 export async function resolveChannelIngressState(
   input: ChannelIngressStateInput,
 ): Promise<ChannelIngressState> {
-  const [dm, pairingStore, group, commandOwner, commandGroup, routeFacts, eventOriginMatched] =
-    await Promise.all([
-      resolveIngressAllowlist({ input, rawEntries: input.allowlists.dm, context: "dm" }),
-      resolveIngressAllowlist({
-        input,
-        rawEntries: input.allowlists.pairingStore,
-        context: "dm",
-      }),
-      resolveIngressAllowlist({ input, rawEntries: input.allowlists.group, context: "group" }),
-      resolveIngressAllowlist({
-        input,
-        rawEntries: input.allowlists.commandOwner,
-        context: "command",
-      }),
-      resolveIngressAllowlist({
-        input,
-        rawEntries: input.allowlists.commandGroup,
-        context: "command",
-      }),
-      resolveRouteFacts(input),
-      originSubjectMatched(input),
-    ]);
+  const [
+    dm,
+    dmDeny,
+    pairingStore,
+    group,
+    commandOwner,
+    commandGroup,
+    routeFacts,
+    eventOriginMatched,
+  ] = await Promise.all([
+    resolveIngressAllowlist({ input, rawEntries: input.allowlists.dm, context: "dm" }),
+    resolveIngressAllowlist({ input, rawEntries: input.allowlists.dmDeny, context: "dm" }),
+    resolveIngressAllowlist({
+      input,
+      rawEntries: input.allowlists.pairingStore,
+      context: "dm",
+    }),
+    resolveIngressAllowlist({ input, rawEntries: input.allowlists.group, context: "group" }),
+    resolveIngressAllowlist({
+      input,
+      rawEntries: input.allowlists.commandOwner,
+      context: "command",
+    }),
+    resolveIngressAllowlist({
+      input,
+      rawEntries: input.allowlists.commandGroup,
+      context: "command",
+    }),
+    resolveRouteFacts(input),
+    originSubjectMatched(input),
+  ]);
   return {
     channelId: input.channelId,
     accountId: input.accountId,
@@ -387,6 +396,7 @@ export async function resolveChannelIngressState(
     routeFacts,
     allowlists: {
       dm,
+      dmDeny,
       pairingStore,
       group,
       commandOwner,

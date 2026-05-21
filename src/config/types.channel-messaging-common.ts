@@ -26,6 +26,11 @@ export type CommonChannelMessagingConfig = {
   dmPolicy?: DmPolicy;
   /** Optional allowlist for inbound DM senders. */
   allowFrom?: Array<string | number>;
+  /**
+   * Optional denylist for inbound DM senders. Matched senders are blocked
+   * before any allow/pairing checks regardless of `dmPolicy`.
+   */
+  denyFrom?: Array<string | number>;
   /** Default delivery target for CLI --deliver when no explicit --reply-to is provided. */
   defaultTo?: string;
   /** Optional allowlist for group/channel senders. */

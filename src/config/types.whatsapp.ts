@@ -59,6 +59,11 @@ type WhatsAppSharedConfig = {
   selfChatMode?: boolean;
   /** Optional allowlist for WhatsApp direct chats (E.164). */
   allowFrom?: string[];
+  /**
+   * Optional denylist for WhatsApp direct chats (E.164). Matched senders are
+   * blocked before any allow/pairing checks regardless of `dmPolicy`.
+   */
+  denyFrom?: string[];
   /** Default delivery target for CLI `--deliver` when no explicit `--reply-to` is provided (E.164 or group JID). */
   defaultTo?: string;
   /** Optional allowlist for WhatsApp group senders (E.164). */

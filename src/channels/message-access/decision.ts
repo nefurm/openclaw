@@ -3,6 +3,7 @@ import { resolveInboundMentionDecision } from "../mention-gating.js";
 import { applyMutableIdentifierPolicy, redactedAllowlistDiagnostics } from "./allowlist.js";
 import {
   applyEventAuthModeToSenderGate,
+  dmDenyGate,
   senderGateForDirect,
   senderGateForGroup,
 } from "./sender-gates.js";
@@ -283,6 +284,14 @@ export function decideChannelIngress(
         gate: activationBeforeSender,
         gates,
       });
+    }
+  }
+
+  if (state.conversationKind === "direct") {
+    const denyGate = dmDenyGate({ state, policy });
+    if (denyGate) {
+      gates.push(denyGate);
+      return decisiveDecision({ admission: "drop", decision: "block", gate: denyGate, gates });
     }
   }
 

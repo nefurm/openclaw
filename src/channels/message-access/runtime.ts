@@ -279,6 +279,7 @@ export function createChannelIngressResolver(
       }),
       policy: resolveResolverPolicy({ base, input }),
       allowFrom: input.allowFrom,
+      denyFrom: input.denyFrom,
       groupAllowFrom: input.groupAllowFrom,
       route: input.route,
       routeFacts: input.routeFacts,
@@ -608,6 +609,7 @@ export async function resolveChannelMessageIngress(
   const routeFacts = [...routeFactsFromDescriptors(params.route), ...(params.routeFacts ?? [])];
   const storeAllowFrom = await readStoreAllowFrom({ ...params, channelId });
   const rawAllowFrom = normalizeStringEntries(params.allowFrom ?? []);
+  const rawDenyFrom = normalizeStringEntries(params.denyFrom ?? []);
   const rawStoreAllowFrom = normalizeStringEntries(storeAllowFrom);
   const rawGroupAllowFrom = normalizeStringEntries(params.groupAllowFrom ?? []);
   const normalizeEffective = (entries: readonly (string | number)[], context: "dm" | "group") =>
@@ -674,6 +676,7 @@ export async function resolveChannelMessageIngress(
     event: params.event,
     allowlists: {
       dm: rawAllowFrom,
+      dmDeny: rawDenyFrom,
       group: rawEffective.effectiveGroupAllowFrom,
       pairingStore: rawStoreAllowFrom,
       commandOwner: commandOwnerAllowFrom({

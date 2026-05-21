@@ -409,3 +409,68 @@ describe("WhatsApp dmPolicy precedence", () => {
     expect(result.isSelfChat).toBe(true);
   });
 });
+
+describe("WhatsApp denyFrom", () => {
+  it("blocks DM senders listed in denyFrom even when allowlisted", async () => {
+    const cfg = {
+      channels: {
+        whatsapp: {
+          accounts: {
+            work: {
+              dmPolicy: "allowlist",
+              allowFrom: ["+15550001111"],
+              denyFrom: ["+15550001111"],
+            },
+          },
+        },
+      },
+    };
+    setAccessControlTestConfig(cfg);
+
+    const result = await checkUnauthorizedWorkDmSender();
+    const commandAuthorized = await checkCommandAuthorizedForDm({ cfg });
+
+    expectSilentlyBlocked(result);
+    expect(commandAuthorized).toBe(false);
+  });
+
+  it("blocks DM senders listed in denyFrom under dmPolicy=open", async () => {
+    const cfg = {
+      channels: {
+        whatsapp: {
+          accounts: {
+            work: {
+              dmPolicy: "open",
+              allowFrom: ["*"],
+              denyFrom: ["+15550001111"],
+            },
+          },
+        },
+      },
+    };
+    setAccessControlTestConfig(cfg);
+
+    const result = await checkUnauthorizedWorkDmSender();
+    expectSilentlyBlocked(result);
+  });
+
+  it("does not affect group senders even if their number is in denyFrom", async () => {
+    const cfg = {
+      channels: {
+        whatsapp: {
+          accounts: {
+            work: {
+              groupPolicy: "allowlist",
+              groupAllowFrom: ["+15550001111"],
+              denyFrom: ["+15550001111"],
+            },
+          },
+        },
+      },
+    };
+    setAccessControlTestConfig(cfg);
+
+    const commandAuthorized = await checkCommandAuthorizedForGroup({ cfg });
+    expect(commandAuthorized).toBe(true);
+  });
+});

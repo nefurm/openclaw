@@ -23,6 +23,7 @@ export type ResolvedWhatsAppInboundPolicy = {
   groupPolicy: GroupPolicy;
   configuredAllowFrom: string[];
   dmAllowFrom: string[];
+  dmDenyFrom: string[];
   groupAllowFrom: string[];
   isSelfChat: boolean;
   providerMissingFallbackApplied: boolean;
@@ -84,6 +85,7 @@ export function resolveWhatsAppInboundPolicy(params: {
     accountId: params.accountId,
   });
   const configuredAllowFrom = account.allowFrom ?? [];
+  const dmDenyFrom = account.denyFrom ?? [];
   const dmPolicy = account.dmPolicy ?? "pairing";
   const dmAllowFrom =
     configuredAllowFrom.length > 0 ? configuredAllowFrom : params.selfE164 ? [params.selfE164] : [];
@@ -113,6 +115,7 @@ export function resolveWhatsAppInboundPolicy(params: {
     groupPolicy,
     configuredAllowFrom,
     dmAllowFrom,
+    dmDenyFrom,
     groupAllowFrom,
     isSelfChat: account.selfChatMode ?? isSelfChatMode(params.selfE164, configuredAllowFrom),
     providerMissingFallbackApplied,
@@ -171,6 +174,7 @@ export async function resolveWhatsAppIngressAccess(params: {
       groupAllowFromFallbackToAllowFrom: false,
     },
     allowFrom: dmAllowFrom,
+    denyFrom: params.isGroup ? undefined : params.policy.dmDenyFrom,
     groupAllowFrom: params.policy.groupAllowFrom,
     command: params.includeCommand === true ? {} : undefined,
   });

@@ -238,4 +238,63 @@ describe("channel message access ingress", () => {
       });
     }
   });
+
+  it("denies DM senders matched by dmDeny even when allowlisted", async () => {
+    const state = await resolveChannelIngressState(
+      baseInput({
+        allowlists: { dm: ["sender-1"], dmDeny: ["sender-1"] },
+      }),
+    );
+    const decision = decideChannelIngress(state, { ...policy, dmPolicy: "allowlist" });
+    expectRecordFields(decision, {
+      admission: "drop",
+      decision: "block",
+      reasonCode: "dm_policy_denied",
+      decisiveGateId: "sender:dm-deny",
+    });
+    const denyGate = decision.graph.gates.find((gate) => gate.kind === "dmDeny");
+    expectRecordFields(denyGate, { effect: "block-dispatch", phase: "sender" });
+    expect(decision.graph.gates.some((gate) => gate.kind === "dmSender")).toBe(false);
+  });
+
+  it("denies DM senders matched by dmDeny even with dmPolicy=open", async () => {
+    const state = await resolveChannelIngressState(
+      baseInput({ allowlists: { dmDeny: ["sender-1"] } }),
+    );
+    expectRecordFields(decideChannelIngress(state, { ...policy, dmPolicy: "open" }), {
+      admission: "drop",
+      decision: "block",
+      reasonCode: "dm_policy_denied",
+    });
+  });
+
+  it("ignores dmDeny entries on dangerous identifiers unless mutable matching is enabled", async () => {
+    const state = await resolveChannelIngressState(
+      baseInput({
+        subject: subject("display:blocked"),
+        allowlists: { dm: ["display:blocked"], dmDeny: ["display:blocked"] },
+      }),
+    );
+    const lockedPolicy: ChannelIngressPolicyInput = { ...policy, dmPolicy: "allowlist" };
+    expectRecordFields(decideChannelIngress(state, lockedPolicy), {
+      admission: "drop",
+      reasonCode: "dm_policy_not_allowlisted",
+    });
+    expectRecordFields(
+      decideChannelIngress(state, { ...lockedPolicy, mutableIdentifierMatching: "enabled" }),
+      { admission: "drop", reasonCode: "dm_policy_denied" },
+    );
+  });
+
+  it("skips dmDeny gate entirely in group conversations", async () => {
+    const state = await resolveChannelIngressState(
+      baseInput({
+        conversation: { kind: "group", id: "room-1" },
+        allowlists: { group: ["sender-1"], dmDeny: ["sender-1"] },
+      }),
+    );
+    const decision = decideChannelIngress(state, policy);
+    expect(decision.graph.gates.some((gate) => gate.kind === "dmDeny")).toBe(false);
+    expectRecordFields(decision, { admission: "dispatch", decision: "allow" });
+  });
 });

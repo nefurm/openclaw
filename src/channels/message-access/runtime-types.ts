@@ -188,6 +188,11 @@ export type ResolveChannelMessageIngressParams = {
   policy: ChannelIngressPolicyInput;
   /** Raw direct-message allowlist entries. */
   allowFrom?: Array<string | number> | null;
+  /**
+   * Raw direct-message denylist entries. Matched DM senders are blocked
+   * before any allowlist or pairing checks.
+   */
+  denyFrom?: Array<string | number> | null;
   /** Raw group sender allowlist entries. */
   groupAllowFrom?: Array<string | number> | null;
   /** Route descriptors used to build route gates. */

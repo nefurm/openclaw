@@ -215,6 +215,7 @@ export type ChannelIngressStateInput = {
   event: ChannelIngressEventInput;
   allowlists: {
     dm?: Array<string | number>;
+    dmDeny?: Array<string | number>;
     group?: Array<string | number>;
     commandOwner?: Array<string | number>;
     commandGroup?: Array<string | number>;
@@ -250,6 +251,7 @@ export type IngressGateKind =
   | "route"
   | "routeSender"
   | "dmSender"
+  | "dmDeny"
   | "groupSender"
   | "membership"
   | "ownerAllowlist"
@@ -277,6 +279,7 @@ export type IngressReasonCode =
   | "dm_policy_allowlisted"
   | "dm_policy_pairing_required"
   | "dm_policy_not_allowlisted"
+  | "dm_policy_denied"
   | "group_policy_disabled"
   | "group_policy_open"
   | "group_policy_allowed"
@@ -349,6 +352,7 @@ export type ChannelIngressState = {
   routeFacts: ResolvedRouteGateFacts[];
   allowlists: {
     dm: ResolvedIngressAllowlist;
+    dmDeny: ResolvedIngressAllowlist;
     pairingStore: ResolvedIngressAllowlist;
     group: ResolvedIngressAllowlist;
     commandOwner: ResolvedIngressAllowlist;
