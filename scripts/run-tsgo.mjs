@@ -45,10 +45,11 @@ try {
       process.exitCode = 1;
     }
   } else {
-    const result = spawnSync(tsgoPath, finalArgs, {
+    const useShell = process.platform === "win32";
+    const result = spawnSync(useShell ? `"${tsgoPath}"` : tsgoPath, finalArgs, {
       stdio: "inherit",
       env,
-      shell: process.platform === "win32",
+      shell: useShell,
     });
 
     if (result.error) {
